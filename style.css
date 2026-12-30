@@ -470,6 +470,10 @@ h1 span {
   color: var(--red);
 }
 
+.result-card dd.is-unanswered {
+  color: var(--muted);
+}
+
 .result-actions {
   margin-top: 1.25rem;
 }

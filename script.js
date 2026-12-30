@@ -132,7 +132,6 @@ function makeAnswerField(field, storyIndex) {
   const select = document.createElement("select");
   select.id = `answer-${field.key}`;
   select.name = field.key;
-  select.required = true;
   select.setAttribute("aria-label", field.label);
 
   const placeholder = document.createElement("option");
@@ -256,7 +255,7 @@ function restoreProgress() {
     ? Math.max(0, Math.min(saved.currentIndex, stories.length - 1))
     : 0;
   hasStarted = saved.started === true;
-  isFinished = saved.finished === true && answeredCount() === stories.length;
+  isFinished = saved.finished === true;
   hasStarted ||= isFinished;
 }
 
@@ -306,13 +305,6 @@ function renderStory() {
   next.className = "button button--primary";
   next.type = "submit";
   next.textContent = currentIndex === stories.length - 1 ? "Visa resultat" : "Spara & fortsätt →";
-  next.addEventListener("click", (event) => {
-    if (!form.checkValidity()) {
-      event.preventDefault();
-      form.reportValidity();
-    }
-  });
-
   controls.append(previous, next);
   form.append(controls);
   form.addEventListener("submit", (event) => {
@@ -346,11 +338,14 @@ function makeResultCard(story, answer, index) {
     const term = document.createElement("dt");
     term.textContent = field.label;
     const value = document.createElement("dd");
-    const isCorrect = answer[field.key] === story[field.key];
+    const hasAnswer = Boolean(answer[field.key]);
+    const isCorrect = hasAnswer && answer[field.key] === story[field.key];
     value.textContent = isCorrect
       ? `✓ ${story[field.key]}`
-      : `Ditt svar: ${answer[field.key]} · Rätt: ${story[field.key]}`;
-    value.className = isCorrect ? "is-correct" : "is-wrong";
+      : hasAnswer
+        ? `Ditt svar: ${answer[field.key]} · Rätt: ${story[field.key]}`
+        : `Ej besvarad · Rätt: ${story[field.key]}`;
+    value.className = isCorrect ? "is-correct" : hasAnswer ? "is-wrong" : "is-unanswered";
     row.append(term, value);
     list.append(row);
   });
