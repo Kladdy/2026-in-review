@@ -66,14 +66,14 @@ const stories = [
     location: "Vice City",
   },
   {
-    title: "Förbudet mot sexualiserade AI-bilder börjar tillämpas",
-    association: "AI-förordningen",
+    title: "Satsade pengar på attack – en timme innan Trumps inlägg",
+    association: "Trump",
     month: "December",
-    location: "EU / Bryssel",
+    location: "Kuba",
   },
 ];
 
-const storyOrderSeed = 20261231;
+const storyOrderSeed = 2026;
 
 function createSeededRandom(seed) {
   let state = seed >>> 0;
@@ -338,14 +338,7 @@ function makeResultCard(story, answer, index) {
     const term = document.createElement("dt");
     term.textContent = field.label;
     const value = document.createElement("dd");
-    const hasAnswer = Boolean(answer[field.key]);
-    const isCorrect = hasAnswer && answer[field.key] === story[field.key];
-    value.textContent = isCorrect
-      ? `✓ ${story[field.key]}`
-      : hasAnswer
-        ? `Ditt svar: ${answer[field.key]} · Rätt: ${story[field.key]}`
-        : `Ej besvarad · Rätt: ${story[field.key]}`;
-    value.className = isCorrect ? "is-correct" : hasAnswer ? "is-wrong" : "is-unanswered";
+    value.textContent = answer[field.key] || "Ej besvarad";
     row.append(term, value);
     list.append(row);
   });
@@ -372,12 +365,13 @@ function renderResults() {
   headingBlock.append(eyebrow, heading);
   const scoreLabel = document.createElement("p");
   scoreLabel.className = "score";
-  scoreLabel.textContent = `${score} / 36`;
+  scoreLabel.textContent = `${Math.round((score / (stories.length * fields.length)) * 100)}% rätt`;
   header.append(headingBlock, scoreLabel);
 
   const note = document.createElement("p");
   note.className = "results-note";
-  note.textContent = "Varje rätt association, månad och plats ger en poäng. Här är facit för hela året.";
+  note.textContent =
+    "Procenten visar hur många av årets associationer, månader och platser du fick rätt. Här är dina svar, utan facit.";
 
   const list = document.createElement("div");
   list.className = "result-list";
@@ -403,8 +397,8 @@ function renderResults() {
   actions.append(restart);
 
   gameContent.replaceChildren(header, note, list, actions);
-  roundCount.textContent = "Facit";
-  savedCount.textContent = "12 av 12 besvarade";
+  roundCount.textContent = "Resultat";
+  savedCount.textContent = "";
   progressTrack.setAttribute("aria-valuenow", String(stories.length));
   progressFill.style.width = "100%";
 }
