@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Fira in det nya året med ett quiz om årets nyhetsrubriker."
+    />
+    <meta name="theme-color" content="#0b1215" />
+    <title>Nyår på Slagvägen — Minns du 2026?</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <p class="storage-notice" id="storage-notice" role="status" aria-live="polite" hidden></p>
+      <section class="welcome-screen" id="welcome-screen" aria-labelledby="welcome-title">
+        <div class="welcome-art">
+          <img
+            src="assets/house.webp"
+            alt="Det gula huset där vi firar nyår, inramat av en vinternatt med norrsken."
+          />
+          <p class="welcome-tag">En plats på jorden</p>
+        </div>
+        <div class="welcome-copy">
+          <p class="eyebrow">Nyårsafton · 2026</p>
+          <h1 id="welcome-title">Nyår på <span>Slagvägen</span></h1>
+          <p class="welcome-description">
+            Välkommen till nyårsfirandet på Slagvägen. Minns ni årets rubriker — och
+            vem, var och när de hände?
+          </p>
+          <button class="button button--primary welcome-start" id="start-game" type="button">
+            <span id="start-game-label">Börja spelet</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="game-shell" id="game-shell" hidden>
+        <header class="game-header">
+          <div>
+            <h1 id="game-title" tabindex="-1">Minns du <span>2026?</span></h1>
+          </div>
+          <p class="intro">Koppla varje nyhet till rätt association, månad och plats.</p>
+        </header>
+
+        <div class="game" aria-label="Nyhetsquiz">
+          <div class="game-topline">
+            <p class="round-count" id="round-count" aria-live="polite"></p>
+            <p class="saved-count" id="saved-count" aria-live="polite"></p>
+          </div>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Framsteg"
+            aria-valuemin="0"
+            aria-valuemax="12"
+            aria-valuenow="1"
+            id="progress-track"
+          >
+            <span class="progress-fill" id="progress-fill"></span>
+          </div>
+
+          <div id="game-content"></div>
+        </div>
+
+      </section>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
