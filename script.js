@@ -108,6 +108,14 @@ const randomEvents = [
   "Gå och diska något valfritt i köket.",
   "Skicka ett SMS till någon ni inte pratat med på minst ett år och önska dem gott nytt år.",
 ];
+const dieRollAngles = [
+  { x: 1080, y: 1080, z: 720 },
+  { x: 1080, y: 900, z: 720 },
+  { x: 1080, y: 990, z: 720 },
+  { x: 1080, y: 1170, z: 720 },
+  { x: 990, y: 720, z: 720 },
+  { x: 1170, y: 1080, z: 720 },
+];
 const answers = stories.map(() => ({}));
 const gameContent = document.querySelector("#game-content");
 const roundCount = document.querySelector("#round-count");
@@ -198,7 +206,7 @@ function reportStorageError(error, action) {
 
   console.error(`Could not ${action} saved quiz progress.`, error);
   storageNotice.textContent =
-    "Dina svar kunde inte sparas eller läsas på den här enheten. De kan försvinna om sidan uppdateras.";
+    "Era svar kunde inte sparas eller läsas på den här enheten. De kan försvinna om sidan uppdateras.";
   storageNotice.hidden = false;
 }
 
@@ -285,8 +293,7 @@ function restoreProgress() {
     && usedRandomEvents.includes(saved.pendingEventIndex)
     ? saved.pendingEventIndex
     : null;
-  pendingQuestionIndex = pendingEventIndex !== null
-    && Number.isInteger(saved.pendingQuestionIndex)
+  pendingQuestionIndex = Number.isInteger(saved.pendingQuestionIndex)
     && saved.pendingQuestionIndex >= 0
     && saved.pendingQuestionIndex < stories.length
     && visitedQuestions.includes(saved.pendingQuestionIndex)
@@ -299,26 +306,24 @@ function restoreProgress() {
 }
 
 function renderRandomEvent() {
-  const eventIndex = pendingEventIndex;
-  if (eventIndex === null || pendingQuestionIndex === null) return;
+  if (pendingQuestionIndex === null) return;
 
   const panel = document.createElement("section");
   panel.className = "random-event";
   panel.setAttribute("aria-labelledby", "random-event-title");
 
-  const eyebrow = document.createElement("p");
-  eyebrow.className = "eyebrow";
-  eyebrow.textContent = "Ett oväntat avbrott";
   const heading = document.createElement("h2");
   heading.id = "random-event-title";
   heading.className = "random-event-title";
   heading.tabIndex = -1;
-  heading.textContent = "Dags för ett nyårsevent!";
+  heading.textContent = "Nu är det er tur att slå!";
 
+  const dieStage = document.createElement("div");
+  dieStage.className = "die-stage";
   const die = document.createElement("div");
   die.className = "die";
   die.setAttribute("role", "img");
-  die.setAttribute("aria-label", "Tärningen rullar");
+  die.setAttribute("aria-label", "Tärningen väntar på ert kast");
   const faceNames = ["front", "back", "right", "left", "top", "bottom"];
   const faceValues = [1, 6, 3, 4, 2, 5];
   faceNames.forEach((faceName, faceIndex) => {
@@ -331,17 +336,22 @@ function renderRandomEvent() {
     }
     die.append(face);
   });
+  dieStage.append(die);
 
   const status = document.createElement("p");
   status.className = "random-event-status";
   status.setAttribute("aria-live", "polite");
-  status.textContent = "Tärningen rullar…";
+  status.textContent = "Slå när ni är redo.";
   const task = document.createElement("p");
   task.className = "random-event-task";
   task.setAttribute("aria-live", "polite");
   task.hidden = true;
   const controls = document.createElement("div");
   controls.className = "event-controls";
+  const rollButton = document.createElement("button");
+  rollButton.className = "button button--primary";
+  rollButton.type = "button";
+  rollButton.textContent = "Slå tärningen";
   const continueButton = document.createElement("button");
   continueButton.className = "button button--primary";
   continueButton.type = "button";
@@ -354,30 +364,61 @@ function renderRandomEvent() {
     saveProgress();
     renderStory();
   });
-  controls.append(continueButton);
+  controls.append(rollButton, continueButton);
 
-  panel.append(eyebrow, heading, die, status, task, controls);
+  panel.append(heading, dieStage, status, task, controls);
   gameContent.replaceChildren(panel);
   heading.focus();
 
-  const finalRotation = [
-    "rotateX(0deg) rotateY(0deg)",
-    "rotateX(0deg) rotateY(180deg)",
-    "rotateX(0deg) rotateY(-90deg)",
-    "rotateX(0deg) rotateY(90deg)",
-    "rotateX(90deg) rotateY(0deg)",
-    "rotateX(-90deg) rotateY(0deg)",
-  ][eventIndex];
-  window.setTimeout(() => {
-    die.classList.remove("is-rolling");
-    die.style.transform = finalRotation;
+  function showResult(eventIndex) {
     die.setAttribute("aria-label", `Tärningen visar ${eventIndex + 1}`);
-    status.textContent = `Du slog ${eventIndex + 1}!`;
+    status.textContent = `Ni slog ${eventIndex + 1}!`;
     task.textContent = randomEvents[eventIndex];
     task.hidden = false;
+    rollButton.hidden = true;
     continueButton.hidden = false;
-  }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 1500);
-  die.classList.add("is-rolling");
+    continueButton.focus();
+  }
+
+  function rollDie(eventIndex) {
+    const angles = dieRollAngles[eventIndex];
+    const rotationAt = (progress, scale) =>
+      `rotateX(${angles.x * progress}deg) rotateY(${angles.y * progress}deg) rotateZ(${angles.z * progress}deg) scale(${scale})`;
+    const finalRotation = rotationAt(1, 1);
+    die.style.setProperty("--die-roll-mid", rotationAt(0.62, 1.14));
+    die.style.setProperty("--die-roll-late", rotationAt(0.88, 1.06));
+    die.style.setProperty("--die-roll-near", rotationAt(0.97, 1.015));
+    die.style.setProperty("--die-roll-end", finalRotation);
+    dieStage.classList.remove("is-ready");
+    die.classList.add("is-rolling");
+    die.setAttribute("aria-label", "Tärningen rullar");
+    status.textContent = "Tärningen rullar…";
+    rollButton.hidden = true;
+    window.setTimeout(() => {
+      die.classList.remove("is-rolling");
+      die.style.transform = finalRotation;
+      showResult(eventIndex);
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 2300);
+  }
+
+  rollButton.addEventListener("click", () => {
+    const availableEvents = randomEvents
+      .map((_, index) => index)
+      .filter((index) => !usedRandomEvents.includes(index));
+    pendingEventIndex = availableEvents[Math.floor(Math.random() * availableEvents.length)];
+    usedRandomEvents.push(pendingEventIndex);
+    saveProgress();
+    rollButton.disabled = true;
+    rollDie(pendingEventIndex);
+  });
+
+  if (pendingEventIndex === null) {
+    dieStage.classList.add("is-ready");
+  } else {
+    rollButton.hidden = true;
+    die.style.transform = `rotateX(${dieRollAngles[pendingEventIndex].x}deg) rotateY(${dieRollAngles[pendingEventIndex].y}deg) rotateZ(${dieRollAngles[pendingEventIndex].z}deg)`;
+    showResult(pendingEventIndex);
+  }
 }
 
 function renderStory() {
@@ -440,12 +481,8 @@ function renderStory() {
     const isNewQuestion = !visitedQuestions.includes(nextIndex);
     if (isNewQuestion) visitedQuestions.push(nextIndex);
     if (isNewQuestion && usedRandomEvents.length < 3 && Math.random() < 0.3) {
-      const availableEvents = randomEvents
-        .map((_, index) => index)
-        .filter((index) => !usedRandomEvents.includes(index));
-      pendingEventIndex = availableEvents[Math.floor(Math.random() * availableEvents.length)];
+      pendingEventIndex = null;
       pendingQuestionIndex = nextIndex;
-      usedRandomEvents.push(pendingEventIndex);
       saveProgress();
       renderRandomEvent();
       return;
@@ -496,7 +533,7 @@ function renderResults() {
   eyebrow.className = "eyebrow";
   eyebrow.textContent = "Året är ihågkommet";
   const heading = document.createElement("h2");
-  heading.textContent = "Ditt resultat";
+  heading.textContent = "Ert resultat";
   headingBlock.append(eyebrow, heading);
   const scoreLabel = document.createElement("p");
   scoreLabel.className = "score";
@@ -506,7 +543,7 @@ function renderResults() {
   const note = document.createElement("p");
   note.className = "results-note";
   note.textContent =
-    "Procenten visar hur många av årets associationer, månader och platser du fick rätt. Här är dina svar, utan facit.";
+    "Procenten visar hur många av årets associationer, månader och platser ni fick rätt. Här är era svar, utan facit.";
 
   const list = document.createElement("div");
   list.className = "result-list";
@@ -556,7 +593,7 @@ gameShell.hidden = !hasStarted;
 updateStartButtonLabel();
 if (isFinished) {
   renderResults();
-} else if (pendingEventIndex !== null) {
+} else if (pendingQuestionIndex !== null) {
   renderRandomEvent();
 } else {
   renderStory();
