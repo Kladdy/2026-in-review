@@ -18,10 +18,10 @@ const stories = [
     location: "Solna (Strawberry Arena)",
   },
   {
-    title: "Samtliga 37 elektrolysmoduler installerade",
-    association: "Stegra",
+    title: "Hur jag orkar? Det är tungt, det är tungt",
+    association: "Kungen",
     month: "April",
-    location: "Boden, Norrbotten",
+    location: "Sverige",
   },
   {
     title: "Nyckeln till Bulgariens Eurovision-vinst: kukeri",
@@ -37,15 +37,15 @@ const stories = [
   },
   {
     title: "Har gift sig – här är prislappen",
-    association: "Taylor Swift & Travis Kelce",
+    association: "Taylor Swift",
     month: "Juli",
     location: "Madison Square Garden, New York",
   },
   {
-    title: "Bild på svärd lades ut på Tiktok före skolattacken",
-    association: "Brinellskolan",
+    title: "Historiskt ljusfenomen – tusentals år till nästa",
+    association: "Solen",
     month: "Augusti",
-    location: "Fagersta, Västmanland",
+    location: "Europa",
   },
   {
     title: "Nytt kattdjur upptäckt – första på ett sekel",
@@ -60,7 +60,7 @@ const stories = [
     location: "Urda / Toledo, Spanien",
   },
   {
-    title: "Svenska internettrafiken rusade 35 procent när spelet släpptes",
+    title: "13 års väntan – Rockstar har mig på kroken",
     association: "GTA VI",
     month: "November",
     location: "Vice City",
