@@ -100,6 +100,14 @@ const fields = [
   { key: "month", label: "Månad", prompt: "Välj månad" },
   { key: "location", label: "Plats", prompt: "Välj plats" },
 ];
+const randomEvents = [
+  "Visa med valfri gest till Lisa och Jesper att ni är tacksamma för att vi får fira nyår i deras hus.",
+  "Gå till Svartbjörnsbyns skolas parkering och kom tillbaka.",
+  "Ta eller dela ut en shot av valfri vätska.",
+  "Utför 30 squats, 30 situps och 30 sekunder jägarvila totalt inom gruppen.",
+  "Gå och diska något valfritt i köket.",
+  "Skicka ett SMS till någon ni inte pratat med på minst ett år och önska dem gott nytt år.",
+];
 const answers = stories.map(() => ({}));
 const gameContent = document.querySelector("#game-content");
 const roundCount = document.querySelector("#round-count");
@@ -115,6 +123,10 @@ const progressStorageKey = "slagvagen-quiz-progress-v1";
 let currentIndex = 0;
 let hasStarted = false;
 let isFinished = false;
+let visitedQuestions = [0];
+let usedRandomEvents = [];
+let pendingEventIndex = null;
+let pendingQuestionIndex = null;
 
 function uniqueOptions(key) {
   return [...new Set(stories.map((story) => story[key]))]
@@ -199,6 +211,10 @@ function saveProgress() {
       currentIndex,
       started: hasStarted,
       finished: isFinished,
+      visitedQuestions,
+      usedRandomEvents,
+      pendingEventIndex,
+      pendingQuestionIndex,
     }));
   } catch (error) {
     reportStorageError(error, "save");
@@ -254,9 +270,114 @@ function restoreProgress() {
   currentIndex = Number.isInteger(saved.currentIndex)
     ? Math.max(0, Math.min(saved.currentIndex, stories.length - 1))
     : 0;
+  visitedQuestions = Array.isArray(saved.visitedQuestions)
+    ? [...new Set(saved.visitedQuestions.filter(
+      (index) => Number.isInteger(index) && index >= 0 && index < stories.length,
+    ))]
+    : Array.from({ length: currentIndex + 1 }, (_, index) => index);
+  if (!visitedQuestions.includes(currentIndex)) visitedQuestions.push(currentIndex);
+  usedRandomEvents = Array.isArray(saved.usedRandomEvents)
+    ? [...new Set(saved.usedRandomEvents.filter(
+      (index) => Number.isInteger(index) && index >= 0 && index < randomEvents.length,
+    ))].slice(0, 3)
+    : [];
+  pendingEventIndex = Number.isInteger(saved.pendingEventIndex)
+    && usedRandomEvents.includes(saved.pendingEventIndex)
+    ? saved.pendingEventIndex
+    : null;
+  pendingQuestionIndex = pendingEventIndex !== null
+    && Number.isInteger(saved.pendingQuestionIndex)
+    && saved.pendingQuestionIndex >= 0
+    && saved.pendingQuestionIndex < stories.length
+    && visitedQuestions.includes(saved.pendingQuestionIndex)
+    ? saved.pendingQuestionIndex
+    : null;
+  if (pendingQuestionIndex === null) pendingEventIndex = null;
   hasStarted = saved.started === true;
   isFinished = saved.finished === true;
   hasStarted ||= isFinished;
+}
+
+function renderRandomEvent() {
+  const eventIndex = pendingEventIndex;
+  if (eventIndex === null || pendingQuestionIndex === null) return;
+
+  const panel = document.createElement("section");
+  panel.className = "random-event";
+  panel.setAttribute("aria-labelledby", "random-event-title");
+
+  const eyebrow = document.createElement("p");
+  eyebrow.className = "eyebrow";
+  eyebrow.textContent = "Ett oväntat avbrott";
+  const heading = document.createElement("h2");
+  heading.id = "random-event-title";
+  heading.className = "random-event-title";
+  heading.tabIndex = -1;
+  heading.textContent = "Dags för ett nyårsevent!";
+
+  const die = document.createElement("div");
+  die.className = "die";
+  die.setAttribute("role", "img");
+  die.setAttribute("aria-label", "Tärningen rullar");
+  const faceNames = ["front", "back", "right", "left", "top", "bottom"];
+  const faceValues = [1, 6, 3, 4, 2, 5];
+  faceNames.forEach((faceName, faceIndex) => {
+    const face = document.createElement("span");
+    face.className = `die-face die-face--${faceName}`;
+    face.setAttribute("aria-hidden", "true");
+    for (let pip = 0; pip < faceValues[faceIndex]; pip += 1) {
+      const dot = document.createElement("i");
+      face.append(dot);
+    }
+    die.append(face);
+  });
+
+  const status = document.createElement("p");
+  status.className = "random-event-status";
+  status.setAttribute("aria-live", "polite");
+  status.textContent = "Tärningen rullar…";
+  const task = document.createElement("p");
+  task.className = "random-event-task";
+  task.setAttribute("aria-live", "polite");
+  task.hidden = true;
+  const controls = document.createElement("div");
+  controls.className = "event-controls";
+  const continueButton = document.createElement("button");
+  continueButton.className = "button button--primary";
+  continueButton.type = "button";
+  continueButton.textContent = "Fortsätt →";
+  continueButton.hidden = true;
+  continueButton.addEventListener("click", () => {
+    currentIndex = pendingQuestionIndex;
+    pendingEventIndex = null;
+    pendingQuestionIndex = null;
+    saveProgress();
+    renderStory();
+  });
+  controls.append(continueButton);
+
+  panel.append(eyebrow, heading, die, status, task, controls);
+  gameContent.replaceChildren(panel);
+  heading.focus();
+
+  const finalRotation = [
+    "rotateX(0deg) rotateY(0deg)",
+    "rotateX(0deg) rotateY(180deg)",
+    "rotateX(0deg) rotateY(-90deg)",
+    "rotateX(0deg) rotateY(90deg)",
+    "rotateX(90deg) rotateY(0deg)",
+    "rotateX(-90deg) rotateY(0deg)",
+  ][eventIndex];
+  window.setTimeout(() => {
+    die.classList.remove("is-rolling");
+    die.style.transform = finalRotation;
+    die.setAttribute("aria-label", `Tärningen visar ${eventIndex + 1}`);
+    status.textContent = `Du slog ${eventIndex + 1}!`;
+    task.textContent = randomEvents[eventIndex];
+    task.hidden = false;
+    continueButton.hidden = false;
+  }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 1500);
+  die.classList.add("is-rolling");
 }
 
 function renderStory() {
@@ -315,7 +436,21 @@ function renderStory() {
       renderResults();
       return;
     }
-    currentIndex += 1;
+    const nextIndex = currentIndex + 1;
+    const isNewQuestion = !visitedQuestions.includes(nextIndex);
+    if (isNewQuestion) visitedQuestions.push(nextIndex);
+    if (isNewQuestion && usedRandomEvents.length < 3 && Math.random() < 0.3) {
+      const availableEvents = randomEvents
+        .map((_, index) => index)
+        .filter((index) => !usedRandomEvents.includes(index));
+      pendingEventIndex = availableEvents[Math.floor(Math.random() * availableEvents.length)];
+      pendingQuestionIndex = nextIndex;
+      usedRandomEvents.push(pendingEventIndex);
+      saveProgress();
+      renderRandomEvent();
+      return;
+    }
+    currentIndex = nextIndex;
     saveProgress();
     renderStory();
   });
@@ -390,6 +525,10 @@ function renderResults() {
     currentIndex = 0;
     isFinished = false;
     hasStarted = true;
+    visitedQuestions = [0];
+    usedRandomEvents = [];
+    pendingEventIndex = null;
+    pendingQuestionIndex = null;
     saveProgress();
     renderStory();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -417,6 +556,8 @@ gameShell.hidden = !hasStarted;
 updateStartButtonLabel();
 if (isFinished) {
   renderResults();
+} else if (pendingEventIndex !== null) {
+  renderRandomEvent();
 } else {
   renderStory();
 }
