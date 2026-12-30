@@ -479,8 +479,9 @@ h1 span {
 .random-event-task {
   max-width: 34rem;
   margin: 0.8rem 0 0;
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "DM Sans", sans-serif;
   font-size: clamp(1.15rem, 3.5vw, 1.5rem);
+  font-weight: 400;
   line-height: 1.4;
 }
 

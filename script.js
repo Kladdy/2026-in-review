@@ -104,7 +104,7 @@ const fields = [
 const randomEvents = [
   "Visa med valfri gest till Lisa och Jesper att ni är tacksamma för att vi får fira nyår i deras hus.",
   "Gå till Svartbjörnsbyns skolas parkering och kom tillbaka.",
-  "Ta eller dela ut en shot av valfri vätska.",
+  "Ta eller dela ut en shot av valfri (drickbar) vätska.",
   "Utför 30 squats, 30 situps och 30 sekunder jägarvila totalt inom gruppen.",
   "Gå och diska något valfritt i köket.",
   "Skicka ett SMS till någon ni inte pratat med på minst ett år och önska dem gott nytt år.",
@@ -318,7 +318,7 @@ function renderRandomEvent() {
   heading.id = "random-event-title";
   heading.className = "random-event-title";
   heading.tabIndex = -1;
-  heading.textContent = "Nu är det er tur att slå!";
+  heading.textContent = "Ett slumpmässigt uppdrag!";
 
   const dieStage = document.createElement("div");
   dieStage.className = "die-stage";
@@ -357,7 +357,7 @@ function renderRandomEvent() {
   const continueButton = document.createElement("button");
   continueButton.className = "button button--primary";
   continueButton.type = "button";
-  continueButton.textContent = "Fortsätt →";
+  continueButton.textContent = "Uppdrag avklarat, fortsätt →";
   continueButton.hidden = true;
   continueButton.addEventListener("click", () => {
     currentIndex = pendingQuestionIndex;
