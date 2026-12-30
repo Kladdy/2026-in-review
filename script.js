@@ -74,6 +74,7 @@ const stories = [
 ];
 
 const storyOrderSeed = 2026;
+const monthOptions = [...new Set(stories.map((story) => story.month))];
 
 function createSeededRandom(seed) {
   let state = seed >>> 0;
@@ -137,6 +138,7 @@ let pendingEventIndex = null;
 let pendingQuestionIndex = null;
 
 function uniqueOptions(key) {
+  if (key === "month") return monthOptions;
   return [...new Set(stories.map((story) => story[key]))]
     .sort((first, second) => first.localeCompare(second, "sv"));
 }
