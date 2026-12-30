@@ -76,23 +76,6 @@ body {
   object-fit: contain;
 }
 
-.welcome-tag {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  z-index: 1;
-  margin: 0;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid rgba(255, 236, 195, 0.3);
-  border-radius: 2rem;
-  background: rgba(13, 27, 32, 0.78);
-  color: var(--ink);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .welcome-copy {
   width: min(100%, 38rem);
   align-self: center;
