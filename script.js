@@ -6,10 +6,10 @@ const stories = [
     location: "Crans-Montana, Schweiz",
   },
   {
-    title: "Guldlaget presenterar nyheter om framtiden – på arbetsplatsen",
-    association: "Lag Hasselborg / Vattenfall",
+    title: "Chockavslöjandet efter bronset: ”Jag var otrogen”",
+    association: "Sturla Holm Lægreid",
     month: "Februari",
-    location: "Cortina d'Ampezzo, Italien",
+    location: "Antholz, Italien",
   },
   {
     title: "Vinner finalen: ”Jag förstår ingenting”",
